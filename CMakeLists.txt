@@ -1,6 +1,6 @@
 cmake_minimum_required (VERSION 3.10)
 
-# Boost detection
+# Boost detection changed since 3.30, either bump minimum_required or set this CMP.
 if (POLICY CMP0167)
     cmake_policy(SET CMP0167 NEW)
 endif()

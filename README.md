@@ -1,35 +1,37 @@
 Void-tool
 =========
 
-This tool implements 1 and 5 sections in [task.rus.md](task.rus.md). With DH on top of it.
+This tool implements 1 and 4 sections in [task.rus.md](task.rus.md). With DH on top of it.
 
-The algorithm for compression is [zlib](https://www.zlib.net).
+The algorithm for compression is implemented in [zlib](https://www.zlib.net).
 
 The encryption is done using AES-256 cipher in CTR mode with 12-bytes initialization vector.
 
 The encryption key and IV are derived using HKDF from common secret using Diffie-Hellman scheme.
 
-DH scheme is fixed to X25519.
+DH scheme is fixed to X25519. 
+
+The cryptographic operations are handled by [OpenSSL](https://openssl-library.org).
 
 Description
 -----------
 
 `void-tool` allows users to send files securely, end-to-end encrypted.
 
-To begin using this tool each participant must generate and publish their public
-keys. 
+To begin using this tool each participant must generate a private key and publish corresponding
+public key. 
 
-Generate new private key:
+Generate new private key (this file must be kept secret):
 ```sh
-$ openssl genpkey -algorithm X25519 -out private.pem
+$ openssl genpkey -algorithm X25519 -out alice-private.pem
 ```
 
-Obtain a public key for existing public key:
+Obtain a public key for existing private key:
 ```sh
-$ openssl pkey -in private.pem -pubout -out public.pem
+$ openssl pkey -in alice-private.pem -pubout -out alice-public.pem
 ```
 
-Public part can be shared with public. Anyone knowing recipient's public key
+Public key can be shared with public. Anyone knowing recipient's public key
 can send data to her.
 
 Only the posessor of the private key can decrypt the data.
@@ -57,7 +59,7 @@ $ void-test --encrypt --compression 9 -i video.mp4 -o topsecret.bin --recipient 
 
 Sample command to decrypt a file (only Alice can decrypt a file):
 ```sh
-$ void-test --decrypt -i topsecret.bin -o decrypted.bin --private private.pem
+$ void-test --decrypt -i topsecret.bin -o decrypted.bin --private alice-private.pem
 ```
 
 Dependencies
